@@ -14,30 +14,41 @@ const isLeftSide = ref(false);
 function handleVideoClick(event: Event) {
   event.preventDefault();
 
+  const logoElement = document.querySelector('.logo');
+
   isLeftSide.value = !isLeftSide.value;
 
-  if (isLeftSide.value) {
-    document.body.style.backgroundColor = '#1d1d1d';
+  if (!isLeftSide.value) {
+    // Animación de flip rotation antes de mover el logo
+    // gsap.to(logoElement, {
+    //   rotationY: 360,
+    //   duration: 0.8,
+    //   transform: 'translate(-10%, -50%)',
+    //   ease: "power2.inOut",
+    //   onComplete: () => {
+    //     // Después del flip, aplicar la transición de posición
+    //     isLeftSide.value = true;
+    //     // document.body.style.backgroundColor = '#1d1d1d';
+    //   }
+    // });
   } else {
-    document.body.style.backgroundColor = '#e22524';
+    // Si ya está en left-side, hacer flip de vuelta y regresar al centro
+    // gsap.to(logoElement, {
+    //   rotationY: -360,
+    //   transform: 'translate(-50%, -50%)',
+    //   duration: 0.8,
+    //   ease: "power2.inOut",
+    //   onComplete: () => {
+    //     // Después del flip, regresar al centro
+    //     isLeftSide.value = false;
+    //     // document.body.style.backgroundColor = '#e22524';
+    //   }
+    // });
   }
 }
 
 onMounted(() => {
   const svgElement = document.querySelector('.logo svg');
-
-  // draw the svg path
-  const paths = svgElement?.querySelectorAll('path');
-
-  console.log(paths);
-
-
-  paths?.forEach((path) => {
-    const length = path.getTotalLength();
-    path.style.strokeDasharray = length.toString();
-    path.style.strokeDashoffset = length.toString();
-    gsap.to(path.style, { strokeDashoffset: 0, duration: 2, ease: "power1.inOut" });
-  });
 });
 </script>
 
@@ -66,15 +77,27 @@ onMounted(() => {
     <Logo  />
   </div>
 
-  <div></div>
+  <div class="player">
+    <iframe width="720" height="380" src="https://www.youtube.com/embed/rgFAQwEnrI8?si=leYP5gTwdeo3jzND&amp;controls=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+    <div class="player-thumbs">
+      <img src="https://placehold.co/600x400" alt="">
+      <img src="https://placehold.co/600x400" alt="">
+      <img src="https://placehold.co/600x400" alt="">
+      <img src="https://placehold.co/600x400" alt="">
+    </div>
+  </div>
 </template>
 
 <style>
+@import url('https://fonts.cdnfonts.com/css/krisha');
+
 :root {
   --primary-color: #e22524;
   --secondary-color: #1d1d1d;
   --bg-color: var(--secondary-color);
   --text-color: rgba(255, 255, 255, 0.87);
+  --font-family: 'Krisha', sans-serif;
 }
 
 body {
@@ -89,14 +112,28 @@ body {
   top: 50%;
   left: 50%;
   right: 0;
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) rotateX(0deg);
   z-index: 10;
-  transition: all cubic-bezier(0.77, 0, 0.175, 1) 1s;
+  transition: all ease 2s;
+  transform-style: preserve-3d;
+  perspective: 800px;
+  /* box-shadow: 0 0 80px var(--primary-color); */
+  border-radius: 50%;
+}
+
+svg {
+  border-radius: 50%;
 }
 
 .logo.left-side {
-  width: 100%;
-  transform: translate(5%, -50%);
+  width: 80%;
+  transform: translate(10%, -50%) rotateY(360deg);
+  z-index: 5; /* Para que quede debajo del menú */
+}
+
+.logo.left-side path,
+.logo.left-side rect {
+  vsisibility: hidden;
 }
 
 .menu {
@@ -105,6 +142,7 @@ body {
   right: 0;
   transform: translateY(-50%);
   z-index: 20;
+  font-family: var(--font-family);
 }
 
 .menu-list {
@@ -119,20 +157,44 @@ body {
 
 .menu-list a {
   display: block;
-  padding: 10px;
+  padding: 5px 0;
   color: white;
   font-weight: bold;
   text-decoration: none;
   text-align: right;
-  font-size: 36px;
+  font-size: 56px;
   transition: transform 0.3s ease;
+  letter-spacing: 1px;
 }
 
 .menu-list a:hover {
   transform: scale(1.1);
 }
 
-svg {
-  border-radius: 50%;
+.player {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
+  color: white;
+  font-family: var(--font-family);
+  font-size: 24px;
+  margin-left: 40px;
+}
+
+.player-thumbs {
+  display: grid;
+  margin-top: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 15px;
+}
+
+.player-thumbs img {
+  max-width: 100%;
+  height: auto;
+  border: 2px solid var(--primary-color);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.3s ease;
 }
 </style>
